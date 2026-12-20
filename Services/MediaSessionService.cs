@@ -1,3 +1,5 @@
+
+using System.IO;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 using GlassMusic.Models;
@@ -81,7 +83,7 @@ public sealed class MediaSessionService : IDisposable
                 using var reader = new DataReader(stream);
                 await reader.LoadAsync((uint)stream.Size);
                 reader.ReadBytes(bytes);
-                var ext = props.Thumbnail.ContentType.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
+                var ext = stream.ContentType.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
                 var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GlassMusic", "artwork" + ext);
                 Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
                 await File.WriteAllBytesAsync(cache, bytes, ct);
@@ -100,7 +102,7 @@ public sealed class MediaSessionService : IDisposable
     public async Task TogglePlayPauseAsync() { if (_session is null) return; await _session.TryTogglePlayPauseAsync(); await RefreshAsync(); }
     public async Task NextAsync() { if (_session is null || !Current.CanNext) return; await _session.TrySkipNextAsync(); await RefreshAsync(); }
     public async Task PreviousAsync() { if (_session is null || !Current.CanPrevious) return; await _session.TrySkipPreviousAsync(); await RefreshAsync(); }
-    public async Task SeekAsync(TimeSpan position) { if (_session is null) return; await _session.TryChangePlaybackPositionAsync(checked((ulong)Math.Max(0, position.Ticks))); await RefreshAsync(); }
+    public async Task SeekAsync(TimeSpan position) { if (_session is null) return; await _session.TryChangePlaybackPositionAsync(checked(Math.Max(0L, position.Ticks))); await RefreshAsync(); }
 
     private void Publish(PlayerSnapshot value) { Current = value; SnapshotChanged?.Invoke(this, value); }
     private void Unsubscribe(GlobalSystemMediaTransportControlsSession s)
