@@ -1,0 +1,61 @@
+<Window x:Class="GlassMusic.Views.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Glass Music" Width="430" Height="340" WindowStyle="None" AllowsTransparency="False" Background="#01000000" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="False" WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave" PreviewKeyDown="Window_PreviewKeyDown">
+ <Grid x:Name="Root" Margin="8">
+  <Border x:Name="Glass" CornerRadius="30" Background="#E6101014" BorderBrush="#48FFFFFF" BorderThickness="1">
+   <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="10" Opacity="0.38"/></Border.Effect>
+  </Border>
+  <Grid x:Name="WelcomePanel" Margin="28">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Button Content="×" Style="{StaticResource GlassButton}" HorizontalAlignment="Right" Width="32" Height="32" Padding="0" Click="Close_Click"/>
+   <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <TextBlock Text="♫" FontSize="35" Foreground="#FFF8F8FC" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+    <TextBlock Text="Добро пожаловать" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+    <TextBlock Text="Ваша музыка. Всегда под рукой." FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,24" HorizontalAlignment="Center"/>
+    <Button x:Name="ConnectButton" Content="Подключить Яндекс Музыку" Style="{StaticResource GlassButton}" Width="300" Height="44" Click="Connect_Click"/>
+    <TextBlock x:Name="ConnectionStatus" Text="" Foreground="#FFFF6258" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Width="300" Margin="0,10,0,0"/>
+   </StackPanel>
+   <Button x:Name="StartButton" Grid.Row="2" Content="Начать" Style="{StaticResource GlassButton}" Width="300" Height="42" HorizontalAlignment="Center" IsEnabled="False" Click="Start_Click"/>
+  </Grid>
+
+  <Grid x:Name="PlayerPanel" Visibility="Collapsed" Margin="16">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid x:Name="CompactPanel" MouseLeftButtonUp="Compact_Click">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+    <Border Width="26" Height="26" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Center"><Image x:Name="CompactArtwork" Stretch="UniformToFill"/></Border>
+    <TextBlock x:Name="CompactTitle" Grid.Column="1" Text="Glass Music" VerticalAlignment="Center" Margin="10,0" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Grid.Column="2" Text="▂▅▇▃▆" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#FFD7D7E0" FontSize="12"/>
+   </Grid>
+   <Grid x:Name="ExpandedPanel" Grid.Row="1" Visibility="Collapsed" Margin="0,16,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="76"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Width="68" Height="68" CornerRadius="12" ClipToBounds="True"><Image x:Name="ExpandedArtwork" Stretch="UniformToFill"/></Border>
+    <StackPanel Grid.Column="1" Margin="12,2,0,0">
+     <TextBlock x:Name="TrackTitle" Text="Нет воспроизведения" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+     <TextBlock x:Name="TrackArtist" Text="" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+     <TextBlock x:Name="TrackStatus" Text="Откройте Яндекс Музыку" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-38">
+     <Button Content="|◀" Style="{StaticResource GlassButton}" Click="Previous_Click" Margin="4,0"/>
+     <Button x:Name="PlayButton" Content="Ⅱ" Style="{StaticResource GlassButton}" Click="PlayPause_Click" Margin="4,0"/>
+     <Button Content="▶|" Style="{StaticResource GlassButton}" Click="Next_Click" Margin="4,0"/>
+     <Button Content="⤢" Style="{StaticResource GlassButton}" Click="Full_Click" Margin="4,0"/>
+    </StackPanel>
+   </Grid>
+   <Grid x:Name="FullPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,58,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <StackPanel>
+     <Border Width="210" Height="210" CornerRadius="20" ClipToBounds="True" HorizontalAlignment="Center"><Image x:Name="FullArtwork" Stretch="UniformToFill"/></Border>
+     <TextBlock x:Name="FullTitle" Text="" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="4,14,4,0"/>
+     <TextBlock x:Name="FullArtist" Text="" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="4,4,4,10"/>
+     <Slider x:Name="ProgressSlider" Minimum="0" Maximum="100" Value="0" ValueChanged="Progress_ValueChanged"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+      <Button Content="|◀" Style="{StaticResource GlassButton}" Click="Previous_Click" Margin="3"/><Button x:Name="FullPlayButton" Content="Ⅱ" Style="{StaticResource GlassButton}" Click="PlayPause_Click" Margin="3"/><Button Content="▶|" Style="{StaticResource GlassButton}" Click="Next_Click" Margin="3"/>
+     </StackPanel>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Margin="22,12,4,0">
+     <TextBlock Text="Текст песни" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,18"/>
+     <TextBlock Text="Текст песни недоступен" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+     <TextBlock Text="Для синхронизированного текста нужен доступный источник временных меток или локальный LRC-файл." FontSize="11" Foreground="#FF777781" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    </StackPanel>
+   </Grid>
+  </Grid>
+ </Grid>
+</Window>
